@@ -36,5 +36,9 @@ case "$SRC" in
         ;;
 esac
 
-# Compile
-$CC -c $FLAGS -o "$OBJ" "$SRC"
+# Compile only when the object is missing or older than its source, so a rebuild after a
+# one-file change does not recompile sokol and the UI library. (Header changes are not
+# tracked: delete $BUILD_DIR after editing a header.)
+if [ ! -f "$OBJ" ] || [ "$SRC" -nt "$OBJ" ]; then
+    $CC -c $FLAGS -o "$OBJ" "$SRC"
+fi

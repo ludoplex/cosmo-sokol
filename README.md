@@ -1,6 +1,6 @@
 # cosmo-sokol
 
-![Build status](https://github.com/bullno1/cosmo-sokol/actions/workflows/build.yml/badge.svg)
+![Build status](https://github.com/ludoplex/cosmo-sokol/actions/workflows/build.yml/badge.svg)
 
 Sample sokol+dearimgui application compiled with [cosmopolitan toolchain](https://github.com/jart/cosmopolitan/).
 
@@ -92,6 +92,12 @@ void* libobjc = cosmo_dlopen("/usr/lib/libobjc.dylib", RTLD_NOW);
 id app = objc_msgSend(objc_getClass("NSApplication"), sel_registerName("sharedApplication"));
 ```
 
+The first piece of that path exists: [`shims/macos/objc_runtime.c`](shims/macos/objc_runtime.c) loads
+`libobjc` with `cosmo_dlopen` and sends messages from C. Its smoke test,
+[`shims/macos/test_objc_runtime.c`](shims/macos/test_objc_runtime.c), passes on Apple Silicon (string
+round trip, integer and floating-point returns, a class made at run time). The sokol backend does
+not use it yet.
+
 See [`shims/macos/README.md`](shims/macos/README.md) and [`shims/sokol/sokol_macos.c`](shims/sokol/sokol_macos.c) for implementation details.
 
 ## Fork Notes
@@ -104,3 +110,10 @@ Changes from upstream:
 - Added `shims/macos/` directory with documentation
 - Updated `sokol_cosmo.c` with `IsXnu()` dispatch for macOS
 - Updated build script to compile macOS backend
+- Added a pure-C Nuklear build (`main_nk.c`, `./build-nk`) next to the Dear ImGui build
+- The Linux loaders try the versioned runtime library first (`libX11.so.6`, `libXcursor.so.1`,
+  `libXi.so.6`, `libGL.so.1`), then the unversioned name, so a machine without the `-dev` packages
+  can run the binary. `gen-x11` and `gen-gl` generate this.
+- The X11, GL and KHR headers are vendored in `shims/linux/` (upstream links to `/usr/include`)
+- The build works without GNU parallel
+- Added `shims/macos/objc_runtime.c` with a smoke test (see the macOS section)

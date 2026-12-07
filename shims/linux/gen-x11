@@ -74,6 +74,14 @@ FUNCTIONS = {
     ],
 }
 
+# Runtime sonames. A machine without the -dev packages has only the versioned file
+# (libX11.so.6), so the loader tries it first and falls back to the unversioned dev symlink.
+SONAME_VERSIONS = {
+    "X11": "6",
+    "Xcursor": "1",
+    "Xi": "6",
+}
+
 def main():
     lib_specs = {
         lib: [
@@ -112,7 +120,8 @@ def main():
         for lib, function_specs in lib_specs.items():
             f.write(textwrap.dedent(f"""
             static void load_{lib}_procs(void) {{
-                lib{lib} = cosmo_dlopen("lib{lib}.so", RTLD_NOW | RTLD_GLOBAL);
+                lib{lib} = cosmo_dlopen("lib{lib}.so.{SONAME_VERSIONS[lib]}", RTLD_NOW | RTLD_GLOBAL);
+                if (!lib{lib}) lib{lib} = cosmo_dlopen("lib{lib}.so", RTLD_NOW | RTLD_GLOBAL);
             """))
             for function_spec in function_specs:
                 name = function_spec['name']

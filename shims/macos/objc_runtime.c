@@ -32,7 +32,6 @@ objc_setAssociatedObject_t objc_setAssociatedObject_fn = NULL;
 /* ── Static State ──────────────────────────────────────────────────────────── */
 
 static void* libobjc = NULL;
-static void* foundation = NULL;
 static bool initialized = false;
 
 /* ── Helper to load a symbol ───────────────────────────────────────────────── */
@@ -108,13 +107,16 @@ id objc_nsstring(const char *cstr) {
 
     /* [NSString stringWithUTF8String:cstr] */
     SEL sel = sel_registerName_fn("stringWithUTF8String:");
-    return objc_msgSend_fn((id)NSString_class, sel, cstr);
+    /* Call through the method's real prototype, as objc_runtime.h asks. cosmocc passes
+     * variadic arguments in registers (AAPCS64), so the variadic form also works here, but a
+     * compiler with Apple's variadic ABI would put cstr on the stack. */
+    return ((id (*)(id, SEL, const char *))objc_msgSend_fn)((id)NSString_class, sel, cstr);
 }
 
 const char* objc_cstring(id nsstring) {
     if (!nsstring) return NULL;
     SEL sel = sel_registerName_fn("UTF8String");
-    return (const char*)objc_msgSend_fn(nsstring, sel);
+    return ((const char *(*)(id, SEL))objc_msgSend_fn)(nsstring, sel);
 }
 
 /* ── Class Registration ────────────────────────────────────────────────────── */

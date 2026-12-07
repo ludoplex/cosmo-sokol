@@ -69,7 +69,9 @@ def main():
         # Loader
         f.write(textwrap.dedent("""
         static void load_gl_shims(void) {
-            libgl = cosmo_dlopen("libgl.so", RTLD_NOW | RTLD_GLOBAL);
+            // Try versioned library first (runtime), then unversioned (dev symlink)
+            libgl = cosmo_dlopen("libGL.so.1", RTLD_NOW | RTLD_GLOBAL);
+            if (!libgl) libgl = cosmo_dlopen("libGL.so", RTLD_NOW | RTLD_GLOBAL);
         """))
         for command_spec in command_specs:
             name = command_spec['name']
