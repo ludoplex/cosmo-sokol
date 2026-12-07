@@ -36,9 +36,24 @@ case "$SRC" in
         ;;
 esac
 
-# Compile only when the object is missing or older than its source, so a rebuild after a
-# one-file change does not recompile sokol and the UI library. (Header changes are not
-# tracked: delete $BUILD_DIR after editing a header.)
-if [ ! -f "$OBJ" ] || [ "$SRC" -nt "$OBJ" ]; then
-    $CC -c $FLAGS -o "$OBJ" "$SRC"
+# Compile only when needed, so a rebuild after a one-file change does not recompile sokol and
+# the UI library. "Needed" means: the object is missing, or the source or any header it
+# included is newer than the object. The header list is the compiler's own (-MMD writes
+# "$DEP" next to the object), so editing a header rebuilds every file that includes it.
+# Paths with spaces are not supported in the header list.
+DEP="${OBJ%.o}.d"
+
+needs_build() {
+    [ -f "$OBJ" ] || return 0
+    [ "$SRC" -nt "$OBJ" ] && return 0
+    [ -f "$DEP" ] || return 0                 # object from before dependency tracking
+    for dep in $(sed -e 's/^[^:]*://' -e 's/\\$//' "$DEP"); do
+        [ -e "$dep" ] || return 0             # a header was removed or renamed
+        [ "$dep" -nt "$OBJ" ] && return 0
+    done
+    return 1
+}
+
+if needs_build; then
+    $CC -c $FLAGS -MMD -MF "$DEP" -o "$OBJ" "$SRC"
 fi
