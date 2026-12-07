@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -15,24 +15,32 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
           submodules: recursive
       - name: Install deps
-        uses: awalsh128/cache-apt-pkgs-action@latest
+        uses: awalsh128/cache-apt-pkgs-action@553a35bb8ebd9fcabcb1c9451aa4c98e1b4ca8a9 # 'latest' ref on 2026-12-07
         with:
           packages: libx11-dev libgl-dev libglvnd-dev libxrandr-dev libxcursor-dev libxi-dev libxinerama-dev
           version: "@latest"
       - name: Download cosmopolitan
-        uses: bjia56/setup-cosmocc@main
+        uses: bjia56/setup-cosmocc@c0097c34319baeca1b41cc857ec5c643f2f5baf6 # v0.0.6
         with:
           version: "4.0.2"
       - name: Build (Dear ImGui)
         run: ./build
       - name: Build (Nuklear)
         run: ./build-nk
+      - name: Test (Objective-C runtime wrapper)
+        run: |
+          cosmocc -mcosmo -Wall -Werror -I shims/macos -o test_objc_runtime.com \
+            shims/macos/test_objc_runtime.c shims/macos/objc_runtime.c
+          sh ./test_objc_runtime.com
       - name: Package binaries
         if: startsWith(github.ref, 'refs/tags/')
         run: |

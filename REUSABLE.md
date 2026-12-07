@@ -6,7 +6,8 @@ A **reusable foundation** for cosmopolitan GUI applications:
 
 - **sokol** → cross-platform window/events/graphics
 - **Nuklear** → immediate-mode UI (pure C, single header)
-- **cosmocc** → single APE binary runs on Linux/Windows/macOS
+- **cosmocc** → single APE binary that runs on Linux and Windows (the macOS backend is still a stub:
+  the binary starts there, prints a message and exits; see the README's Platform Support table)
 
 ## For Projects Using This
 
@@ -181,6 +182,6 @@ These define the **reusable interface** that projects depend on.
 
 1. **Reusable** - Multiple projects share the same base
 2. **Pure C** - No C++ required (Nuklear vs Dear ImGui)
-3. **Single binary** - APE runs on Linux/Windows/macOS
+3. **Single binary** - one APE for Linux and Windows today; macOS when its backend is implemented
 4. **Same pattern everywhere** - dlopen for all platforms
 5. **Maintainable** - Specs define interfaces, code follows
