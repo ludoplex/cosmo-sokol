@@ -4,7 +4,7 @@
 
 #include <X11/Xlib.h>
 
-typedef unsigned long XcursorPixel;
+typedef unsigned int XcursorPixel; /* libXcursor: XcursorUInt, 4 bytes */
 typedef XcursorPixel XcursorARGB;
 typedef unsigned int XcursorDim;
 typedef unsigned int XcursorBool;
