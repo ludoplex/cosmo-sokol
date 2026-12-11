@@ -7,7 +7,7 @@ Sample sokol+dearimgui application compiled with [cosmopolitan toolchain](https:
 ## Build instruction
 
 Download cosmocc at: https://github.com/jart/cosmopolitan/releases.
-At least v3.9.5 is required.
+Use version 5.0.0.
 With cosmocc in your PATH, run `./build`.
 
 Then run `bin/cosmo-sokol`.
