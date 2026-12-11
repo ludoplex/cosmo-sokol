@@ -1,7 +1,5 @@
 # cosmo-sokol
 
-![Build status](https://github.com/ludoplex/cosmo-sokol/actions/workflows/build.yml/badge.svg)
-
 Sample sokol+dearimgui application compiled with [cosmopolitan toolchain](https://github.com/jart/cosmopolitan/).
 
 **This fork adds macOS support structure for tri-platform builds (Linux + Windows + macOS).**
@@ -14,7 +12,24 @@ With cosmocc in your PATH, run `./build`.
 
 Then run `bin/cosmo-sokol`.
 
-Checkout the [github workflow](.github/workflows/build.yml) for all the required dependencies.
+Clone with `--recursive`, or run `git submodule update --init --recursive`: Dear ImGui is a nested submodule.
+No X11 or OpenGL `-dev` packages are needed, because the headers are in [`shims/linux`](shims/linux).
+To run on Linux you need `libX11.so.6`, `libXi.so.6`, `libXcursor.so.1` and `libGL.so.1`.
+
+## Testing
+
+There is no hosted CI. Before merging, on a real machine:
+
+1. Build both demos: `./build` (Dear ImGui) and `./build-nk` (Nuklear).
+2. Run the Objective-C runtime wrapper test:
+
+   ```sh
+   cosmocc -mcosmo -Wall -Werror -I shims/macos -o bin/test_objc_runtime.com \
+     shims/macos/test_objc_runtime.c shims/macos/objc_runtime.c
+   sh bin/test_objc_runtime.com
+   ```
+3. Start `bin/cosmo-sokol` and `bin/cosmo-sokol-nk`, click a widget, and close the window.
+   Both must exit with status 0. A successful build does not show that the window opens.
 
 ## Platform Support
 
